@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
+    "start:memory": "node scripts/dev-memory.js",
     "seed": "node scripts/seed.js",
     "dev:memory": "node scripts/dev-memory.js",
     "test": "node --test"

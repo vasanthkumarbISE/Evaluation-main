@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: vedaz-chat-a1-vasanth
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start:memory -w server
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true

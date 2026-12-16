@@ -45,6 +45,12 @@ npm run dev            # server on :5050, web app on :5173
 | `npm run typecheck` | TypeScript check of the web app |
 | `npm run build` | production build of the web app |
 
+## Deploy a demo
+
+The included [Render blueprint](render.yaml) builds and serves the web app and API together, using the seeded in-memory database.
+To deploy, create a Render Blueprint from this repository and select the assignment branch. The free service may sleep when idle,
+and its in-memory data and uploaded files are temporary; use a managed MongoDB and persistent disk for data you need to keep.
+
 ## How it is organised
 
 ```
