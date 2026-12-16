@@ -22,10 +22,13 @@ export const useConversation = (chatId: string) => {
 	const { socket } = useSocket();
 	const [messages, setMessages] = useState<Message[]>([]);
 	const [loading, setLoading] = useState(true);
+	const [loadingOlder, setLoadingOlder] = useState(false);
+	const [hasMore, setHasMore] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [partnerTyping, setPartnerTyping] = useState(false);
 	const pending = useRef(new Map<string, Pending>());
 	const typingTimer = useRef<ReturnType<typeof setTimeout>>();
+	const loadingOlderRef = useRef(false);
 	const messagesRef = useRef<Message[]>([]);
 	messagesRef.current = messages;
 	const me = user?._id ?? '';
@@ -47,8 +50,31 @@ export const useConversation = (chatId: string) => {
 	const load = useCallback(async () => {
 		const { data } = await api.get(`/messages/${chatId}`);
 		setMessages((prev) => mergeMessages(data.messages as Message[], prev.filter((m) => m.status === 'sending' || m.status === 'failed')));
+		setHasMore(Boolean(data.hasMore));
 		reportRead(data.messages);
 	}, [chatId, reportRead]);
+
+	// Loads the next older page and keeps optimistic messages at the end of the merged list.
+	const loadOlder = useCallback(async () => {
+		if (loadingOlderRef.current || !hasMore) return false;
+		const oldest = messagesRef.current.find((message) => message.status !== 'sending' && message.status !== 'failed');
+		if (!oldest) return false;
+		loadingOlderRef.current = true;
+		setLoadingOlder(true);
+		try {
+			const { data } = await api.get(`/messages/${chatId}`, { params: { before: oldest._id } });
+			setMessages((prev) => mergeMessages(prev, data.messages as Message[]));
+			setHasMore(Boolean(data.hasMore));
+			reportRead(data.messages);
+			return true;
+		} catch (err) {
+			setError(errorMessage(err, 'Could not load older messages'));
+			return false;
+		} finally {
+			loadingOlderRef.current = false;
+			setLoadingOlder(false);
+		}
+	}, [chatId, hasMore, reportRead]);
 
 	useEffect(() => {
 		let cancelled = false;
@@ -191,5 +217,5 @@ export const useConversation = (chatId: string) => {
 	}, [socket, chatId]);
 	useEffect(() => () => clearTimeout(stopTimer.current), [chatId]);
 
-	return { messages, uploads, loading, error, partnerTyping, send, sendFiles, retry, notifyTyping };
+	return { messages, uploads, loading, loadingOlder, hasMore, error, partnerTyping, send, sendFiles, retry, notifyTyping, loadOlder };
 };
