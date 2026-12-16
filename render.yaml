@@ -3,7 +3,7 @@ services:
     name: vedaz-chat-a1-vasanth
     runtime: node
     plan: free
-    buildCommand: npm ci && npm run build
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm run start:memory -w server
     envVars:
       - key: NODE_ENV
