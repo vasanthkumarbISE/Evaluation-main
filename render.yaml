@@ -10,5 +10,3 @@ services:
         value: production
       - key: JWT_SECRET
         generateValue: true
-      - key: MONGOMS_DEBUG
-        value: "1"
